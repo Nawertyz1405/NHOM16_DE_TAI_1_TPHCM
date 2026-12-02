@@ -13,9 +13,10 @@ Chỉ chia sẻ dữ liệu khi đã xác minh quyền phân phối. Tạo repos
 ## Nguồn và quyền sử dụng dữ liệu
 
 Ứng dụng đọc hai tệp `features.csv` và `weather_daily.csv` từ bản ZIP nghiên cứu.
-Bản mã nguồn trên GitHub chỉ chứa chương trình và cấu hình. Để chạy nội bộ,
-đặt hai tệp CSV cạnh `app.py`. Cần xác minh quyền công bố trước khi triển khai
-dịch vụ sử dụng toàn bộ bộ dữ liệu.
+Bản web thử nghiệm trong repository Private lưu hai bản chụp CSV nguyên gốc dưới
+dạng gzip/base64. Khi chạy cục bộ, ứng dụng cũng chấp nhận CSV gốc cạnh `app.py`.
+Bản Render yêu cầu biến `PM25_DEMO_PASSWORD` và đăng nhập bằng tài khoản `demo`.
+Cần xác minh quyền sử dụng trước khi mở bản thử cho công chúng.
 
 - CMT8 (3276359): Thomas Versteeg / AirGradient qua OpenAQ. Trang trạm ghi CC BY 4.0.
   Dữ liệu gốc theo giờ đã được tổng hợp và xử lý cho nghiên cứu.
