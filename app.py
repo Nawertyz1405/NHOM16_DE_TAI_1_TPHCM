@@ -1,14 +1,17 @@
 import base64
 import gzip
+import json
 import os
 import secrets
 from io import BytesIO
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 from pathlib import Path
 from functools import lru_cache
 from datetime import date
 import numpy as np
 import pandas as pd
-from flask import Flask, Response, request, render_template_string
+from flask import Flask, Response, redirect, request, render_template_string, url_for
 from core import OLSRegressor, RidgeSVD, ElasticNetCD, _fit_standardizer, _apply_standardizer, _d4_prepare_latest_inputs, _d4_reselect_lambdas_by_past_only, date_based_rolling_origin_splits, compute_vn_aqi_pm25, classify_vn_aqi_level
 app=Flask(__name__)
 DEMO_PASSWORD = os.environ.get('PM25_DEMO_PASSWORD')
@@ -123,15 +126,45 @@ STATIONS = {7440: 'US Diplomatic Post: Ho Chi Minh City', 3276359: 'CMT8 (AirGra
 MIN_DATE = df.loc[VALID_OBSERVATIONS, 'date'].min().date().isoformat()
 MAX_DATE = df.loc[VALID_OBSERVATIONS, 'date'].max().date().isoformat()
 
+DEMO_DAY = '2026-11-22'
+DEMO_RESULT = json.loads(Path(__file__).with_name('demo_forecast.json').read_text(encoding='utf-8'))
+FORECAST_WORKER = ThreadPoolExecutor(max_workers=1)
+FORECAST_JOBS = {}
+FORECAST_LOCK = Lock()
+
+
+def forecast_for_day(day, submit):
+    sid = select_station(day)
+    if day == DEMO_DAY:
+        return sid, DEMO_RESULT
+    with FORECAST_LOCK:
+        job = FORECAST_JOBS.get(day)
+        if job is None:
+            if not submit:
+                raise ValueError('Lượt dự báo đã hết hạn. Hãy bấm dự báo để chạy lại.')
+            if sum(not task.done() for task in FORECAST_JOBS.values()) >= 4:
+                raise ValueError('Máy chủ đang xử lý nhiều dự báo. Hãy thử lại sau.')
+            if len(FORECAST_JOBS) >= 64:
+                oldest_done = next(key for key, task in FORECAST_JOBS.items() if task.done())
+                FORECAST_JOBS.pop(oldest_done)
+            job = FORECAST_WORKER.submit(predict, sid, day)
+            FORECAST_JOBS[day] = job
+    if not job.done():
+        return sid, None
+    return sid, job.result()
+
+
 
 @app.route('/', methods=['GET', 'POST'])
 def home():
-    day = '2026-11-22'
+    day = DEMO_DAY
     result = error = actual = station = None
     weather = []
     status = 200
-    if request.method == 'POST':
-        day = request.form.get('day', '')
+    pending = False
+    submitted = request.method == 'POST'
+    if submitted or 'forecast' in request.args:
+        day = request.form.get('day', '') if submitted else request.args.get('forecast', '')
         try:
             canonical = date.fromisoformat(day).isoformat()
             if canonical != day or not MIN_DATE <= day <= MAX_DATE:
@@ -142,11 +175,14 @@ def home():
             status = 400
         else:
             try:
-                sid = select_station(day)
-                result = predict(sid, day)
-                actual = compare(sid, day, result)
-                weather = weather_for(sid, day)
-                station = STATIONS.get(sid, str(sid))
+                sid, result = forecast_for_day(day, submitted)
+                if submitted:
+                    return redirect(url_for('home', forecast=day), code=303)
+                pending = result is None
+                if result is not None:
+                    actual = compare(sid, day, result)
+                    weather = weather_for(sid, day)
+                    station = STATIONS.get(sid, str(sid))
             except ValueError as exc:
                 error = str(exc)
                 result = None
@@ -160,7 +196,7 @@ def home():
     return render_template_string(
         HTML, day=day, r=result, error=error, actual=actual, levels=LEVELS,
         palette=palette, weather=weather, station=station,
-        min_date=MIN_DATE, max_date=MAX_DATE,
+        min_date=MIN_DATE, max_date=MAX_DATE, pending=pending,
     ), status, {'Cache-Control': 'private, no-store'}
 
 
