@@ -1,1 +1,30 @@
+# Web PM2.5 V3
+Giữ nguyên notebook và Git gốc. Chạy `python -m pip install -r requirements.txt`, sau đó `python app.py`, mở http://127.0.0.1:8000. Python 3.10+.
+Giao diện chỉ nhập ngày t, tự chọn trạm theo số đo hợp lệ đúng ngày t; nếu trùng ưu tiên nhiều giờ đo hơn, sau đó mã trạm nhỏ hơn, không có bộ chọn trạm hay thông số mô hình. Giữ nguyên thuật toán chọn theo RMSE rolling-origin và dự báo của web V1. Ngày t phải có số đo hợp lệ. Dữ liệu thực đo ngày t+1 chỉ đọc sau dự báo để tính sai số tuyệt đối, tương đối, chênh AQI và mức; ngày thiếu giờ có ghi chú. Màu theo sáu mức VN_AQI, lời khuyên tham khảo. Không đại diện toàn TP.HCM, không phải cảnh báo chính thức. Snapshot D3 không cập nhật trực tuyến. Chưa xác minh quyền phân phối công khai. 
 
+V4: Mở rộng cảnh báo, định nghĩa nhóm nhạy cảm và lời khuyên theo sáu mức AQI. Không thay đổi thuật toán. Khuyến nghị tham khảo, không thay thế tư vấn y tế.
+
+V5: thêm weather_daily.csv tổng hợp từ D1_05_KHI_TUONG_THEO_GIO.csv trong Git V2 theo UTC+7, cùng trạm với dự báo. Gió km/h, hướng tổng hợp vector. Hiển thị t+1, t, t−7; không dùng khí tượng t+1 để huấn luyện/dự báo. Không cập nhật trực tuyến.
+
+## Triển khai Render
+Chỉ chia sẻ dữ liệu khi đã xác minh quyền phân phối. Tạo repository riêng tư, tải các file trong thư mục này lên thư mục gốc. Trong Render chọn New > Web Service, kết nối repository, chọn Python, Build Command `pip install -r requirements.txt`, Start Command `gunicorn --workers 1 --threads 2 --timeout 180 --bind 0.0.0.0:$PORT app:app`. Kiểm tra chi phí và quyền truy cập trước khi triển khai. Không cần sửa notebook gốc. Dữ liệu là bản chụp lưu sẵn, không cập nhật trực tuyến.
+
+
+## Nguồn và quyền sử dụng dữ liệu
+
+Ứng dụng đọc hai tệp `features.csv` và `weather_daily.csv` từ bản ZIP nghiên cứu.
+Bản mã nguồn trên GitHub chỉ chứa chương trình và cấu hình. Để chạy nội bộ,
+đặt hai tệp CSV cạnh `app.py`. Cần xác minh quyền công bố trước khi triển khai
+dịch vụ sử dụng toàn bộ bộ dữ liệu.
+
+- CMT8 (3276359): Thomas Versteeg / AirGradient qua OpenAQ. Trang trạm ghi CC BY 4.0.
+  Dữ liệu gốc theo giờ đã được tổng hợp và xử lý cho nghiên cứu.
+  https://explore.openaq.org/locations/3276359
+- US Diplomatic Post: Ho Chi Minh City (7440): OpenAQ không liệt kê giấy phép
+  trên trang trạm. Cần đối chiếu quyền cho đúng nguồn và giai đoạn của số đo.
+  https://explore.openaq.org/locations/7440
+- Open-Meteo / Copernicus ERA5: CC BY 4.0. Nhóm tổng hợp theo ngày, giờ Việt Nam.
+  https://open-meteo.com/en/license
+- NASA FIRMS VIIRS: nhóm dùng điểm cháy để tạo đặc trưng. Báo cáo chưa xác minh
+  nguồn và quyền phân phối GeoTIFF dùng để tạo lưới đất lúa `rice_grid_HCM.npz`.
+  Các đặc trưng kết hợp với lưới này có trong `features.csv`.
