@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+.env
+*.pyc
+
+# Dữ liệu nghiên cứu chỉ dùng nội bộ khi chưa xác minh quyền phân phối.
+/features.csv
+/weather_daily.csv
