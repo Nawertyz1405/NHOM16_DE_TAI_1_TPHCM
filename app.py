@@ -1,13 +1,52 @@
+import base64
+import gzip
+import os
+import secrets
+from io import BytesIO
 from pathlib import Path
 from functools import lru_cache
 from datetime import date
 import numpy as np
 import pandas as pd
-from flask import Flask, request, render_template_string
+from flask import Flask, Response, request, render_template_string
 from core import OLSRegressor, RidgeSVD, ElasticNetCD, _fit_standardizer, _apply_standardizer, _d4_prepare_latest_inputs, _d4_reselect_lambdas_by_past_only, date_based_rolling_origin_splits, compute_vn_aqi_pm25, classify_vn_aqi_level
 app=Flask(__name__)
-DATA=Path(__file__).with_name('features.csv')
-df=pd.read_csv(DATA); df.columns=[c.split(' – ')[0] for c in df.columns]
+DEMO_PASSWORD = os.environ.get('PM25_DEMO_PASSWORD')
+if os.environ.get('RENDER') == 'true' and not DEMO_PASSWORD:
+    raise RuntimeError('Set PM25_DEMO_PASSWORD before running the hosted demo.')
+
+
+@app.before_request
+def require_demo_password():
+    if not DEMO_PASSWORD or request.endpoint == 'health':
+        return None
+    credentials = request.authorization
+    if (
+        credentials and credentials.type == 'basic'
+        and credentials.username == 'demo'
+        and secrets.compare_digest((credentials.password or '').encode(), DEMO_PASSWORD.encode())
+    ):
+        return None
+    return Response('Cần đăng nhập để dùng bản thử.', 401, {
+        'WWW-Authenticate': 'Basic realm="PM2.5 demo", charset="UTF-8"',
+        'Cache-Control': 'no-store',
+    })
+
+
+@app.get('/health')
+def health():
+    return {'status': 'ok'}
+
+
+def read_csv_snapshot(name):
+    source = Path(__file__).with_name(name)
+    if source.is_file():
+        return pd.read_csv(source)
+    archive = source.with_suffix('.csv.gz.b64')
+    return pd.read_csv(BytesIO(gzip.decompress(base64.b64decode(archive.read_bytes()))))
+
+
+df=read_csv_snapshot('features.csv'); df.columns=[c.split(' – ')[0] for c in df.columns]
 df['date'] = pd.to_datetime(df['date'], format='%Y-%m-%d')
 VALID_OBSERVATIONS = df['pm25_target_observed'].notna() & df['quality_status'].eq('VALID')
 features=['pm25_lag'+str(k) for k in [0,1,2,3,7,14]]+['pm25_roll_mean_7','pm25_roll_mean_14','day_of_week','is_weekend','month','day_of_year','is_dry_season','is_tet','is_pre_tet','is_post_tet','fourier_sin1','fourier_cos1','fourier_sin2','fourier_cos2','temp_mean','rh_mean','precip_sum','pressure_mean','wind_speed_mean','wind_u_mean','wind_v_mean']+[c for c in df if c.startswith(('fire_','frp_','straw_','station_327'))]
@@ -67,7 +106,7 @@ def compare(sid, day, r):
  aqi=int(compute_vn_aqi_pm25(actual)); hours=int(row.observed_hours)
  return dict(value=actual,aqi=aqi,level=classify_vn_aqi_level(aqi),hours=hours,error=abs(r['value']-actual),signed=r['value']-actual,pct=abs(r['value']-actual)/actual*100 if actual>0 else None)
 
-WEATHER=pd.read_csv(Path(__file__).with_name('weather_daily.csv'))
+WEATHER=read_csv_snapshot('weather_daily.csv')
 def weather_for(sid, day):
  t=pd.Timestamp(day)
  out=[]
@@ -122,7 +161,7 @@ def home():
         HTML, day=day, r=result, error=error, actual=actual, levels=LEVELS,
         palette=palette, weather=weather, station=station,
         min_date=MIN_DATE, max_date=MAX_DATE,
-    ), status
+    ), status, {'Cache-Control': 'private, no-store'}
 
 
 if __name__ == '__main__':
