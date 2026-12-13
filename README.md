@@ -1,4 +1,6 @@
-# Web PM2.5 V3
+# Web dự báo PM2.5
+
+[Truy cập website](https://pm25-nhom16-hcm.onrender.com)
 Giữ nguyên notebook và Git gốc. Chạy `python -m pip install -r requirements.txt`, sau đó `python app.py`, mở http://127.0.0.1:8000. Python 3.10+.
 Giao diện chỉ nhập ngày t, tự chọn trạm theo số đo hợp lệ đúng ngày t; nếu trùng ưu tiên nhiều giờ đo hơn, sau đó mã trạm nhỏ hơn, không có bộ chọn trạm hay thông số mô hình. Giữ nguyên thuật toán chọn theo RMSE rolling-origin và dự báo của web V1. Ngày t phải có số đo hợp lệ. Dữ liệu thực đo ngày t+1 chỉ đọc sau dự báo để tính sai số tuyệt đối, tương đối, chênh AQI và mức; ngày thiếu giờ có ghi chú. Màu theo sáu mức VN_AQI, lời khuyên tham khảo. Không đại diện toàn TP.HCM, không phải cảnh báo chính thức. Snapshot D3 không cập nhật trực tuyến. Chưa xác minh quyền phân phối công khai. 
 
@@ -15,8 +17,8 @@ Chỉ chia sẻ dữ liệu khi đã xác minh quyền phân phối. Tạo repos
 Ứng dụng đọc hai tệp `features.csv` và `weather_daily.csv` từ bản ZIP nghiên cứu.
 Bản web thử nghiệm trong repository Private lưu hai bản chụp CSV nguyên gốc dưới
 dạng gzip/base64. Khi chạy cục bộ, ứng dụng cũng chấp nhận CSV gốc cạnh `app.py`.
-Bản Render yêu cầu biến `PM25_DEMO_PASSWORD` và đăng nhập bằng tài khoản `demo`.
-Cần xác minh quyền sử dụng trước khi mở bản thử cho công chúng.
+Website mặc định không yêu cầu đăng nhập. Nếu cần giới hạn truy cập, đặt `PM25_REQUIRE_LOGIN=true` và `PM25_DEMO_PASSWORD` trên Render; tài khoản là `demo`.
+Repository web và tệp dữ liệu gốc vẫn được giữ riêng tư. Cần xác minh quyền sử dụng và phân phối dữ liệu.
 
 - CMT8 (3276359): Thomas Versteeg / AirGradient qua OpenAQ. Trang trạm ghi CC BY 4.0.
   Dữ liệu gốc theo giờ đã được tổng hợp và xử lý cho nghiên cứu.
