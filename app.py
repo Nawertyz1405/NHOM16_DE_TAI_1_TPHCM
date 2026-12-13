@@ -15,13 +15,14 @@ from flask import Flask, Response, redirect, request, render_template_string, ur
 from core import OLSRegressor, RidgeSVD, ElasticNetCD, _fit_standardizer, _apply_standardizer, _d4_prepare_latest_inputs, _d4_reselect_lambdas_by_past_only, date_based_rolling_origin_splits, compute_vn_aqi_pm25, classify_vn_aqi_level
 app=Flask(__name__)
 DEMO_PASSWORD = os.environ.get('PM25_DEMO_PASSWORD')
-if os.environ.get('RENDER') == 'true' and not DEMO_PASSWORD:
-    raise RuntimeError('Set PM25_DEMO_PASSWORD before running the hosted demo.')
+REQUIRE_LOGIN = os.environ.get('PM25_REQUIRE_LOGIN', 'false').lower() == 'true'
+if REQUIRE_LOGIN and not DEMO_PASSWORD:
+    raise RuntimeError('Set PM25_DEMO_PASSWORD when login is enabled.')
 
 
 @app.before_request
 def require_demo_password():
-    if not DEMO_PASSWORD or request.endpoint == 'health':
+    if not REQUIRE_LOGIN or request.endpoint == 'health':
         return None
     credentials = request.authorization
     if (
