@@ -18,13 +18,18 @@ class WebTests(unittest.TestCase):
         self.assertEqual(response.get_json()["status"], "ok")
 
     def test_auth(self):
-        with patch.object(web, "DEMO_PASSWORD", "test-only-password"):
+        with patch.object(web, "REQUIRE_LOGIN", True), patch.object(web, "DEMO_PASSWORD", "test-only-password"):
             self.assertEqual(self.client.get("/health").status_code, 200)
             self.assertEqual(self.client.get("/").status_code, 401)
             wrong = base64.b64encode(b"demo:wrong").decode()
             self.assertEqual(self.client.get("/", headers={"Authorization": "Basic " + wrong}).status_code, 401)
             right = base64.b64encode(b"demo:test-only-password").decode()
             self.assertEqual(self.client.get("/", headers={"Authorization": "Basic " + right}).status_code, 200)
+
+    def test_public_access(self):
+        with patch.object(web, "REQUIRE_LOGIN", False), patch.object(web, "DEMO_PASSWORD", "test-only-password"):
+            self.assertEqual(self.client.get("/").status_code, 200)
+            self.assertEqual(self.client.post("/", data={"day": web.DEMO_DAY}).status_code, 303)
 
     def test_invalid_date(self):
         for day in ("", "not-a-date", "1900-01-01", "9999-12-31"):
