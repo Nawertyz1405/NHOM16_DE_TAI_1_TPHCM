@@ -1,0 +1,48 @@
+{
+ "url": "https://pm25-hcm.pages.dev",
+ "pages": [
+  {
+   "name": "home",
+   "path": "/",
+   "expect": "Dự báo PM2.5 ngày kế tiếp"
+  },
+  {
+   "name": "forecast-2026-11-22",
+   "path": "/",
+   "actions": [
+    {
+     "fill": [
+      "#day",
+      "2026-11-22"
+     ]
+    },
+    {
+     "click": "#pick button[type=submit]"
+    },
+    {
+     "waitFor": "#result:not([hidden])"
+    }
+   ],
+   "expect": "Mô hình được chọn"
+  },
+  {
+   "name": "forecast-2023-07-16",
+   "path": "/",
+   "actions": [
+    {
+     "fill": [
+      "#day",
+      "2023-07-16"
+     ]
+    },
+    {
+     "click": "#pick button[type=submit]"
+    },
+    {
+     "waitFor": "#result:not([hidden])"
+    }
+   ],
+   "expect": "Mô hình được chọn"
+  }
+ ]
+}
