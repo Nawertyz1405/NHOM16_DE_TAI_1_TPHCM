@@ -4,6 +4,14 @@ Nhập ngày t, website dự báo nồng độ PM2.5 trung bình ngày t+1, mứ
 
 **Demo:** https://pm25-hcm.pages.dev (không cần đăng nhập)
 
+## Dự án dùng để làm gì
+
+Người dân TP.HCM muốn biết ngày mai không khí có ô nhiễm không để chủ động đeo khẩu trang, hạn chế ra ngoài. Website này:
+
+- Dự báo nồng độ bụi mịn PM2.5 ngày kế tiếp từ dữ liệu trạm quan trắc và thời tiết, bằng mô hình học máy của đề tài NHOM16.
+- Quy đổi sang mức VN_AQI có màu và lời khuyên cho từng nhóm người.
+- So sánh dự báo với số đo thực tế để thấy độ chính xác của mô hình.
+
 ## Cài và chạy
 
 Cần Python 3.10 trở lên.
