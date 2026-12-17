@@ -8,6 +8,19 @@ V4: Mở rộng cảnh báo, định nghĩa nhóm nhạy cảm và lời khuyên
 
 V5: thêm weather_daily.csv tổng hợp từ D1_05_KHI_TUONG_THEO_GIO.csv trong Git V2 theo UTC+7, cùng trạm với dự báo. Gió km/h, hướng tổng hợp vector. Hiển thị t+1, t, t−7; không dùng khí tượng t+1 để huấn luyện/dự báo. Không cập nhật trực tuyến.
 
+## Bản Cloudflare (Workers Static Assets, gói Free)
+
+Thư mục `cloudflare/` chứa website tĩnh mới, không cần máy chủ Python:
+
+- `scripts/precompute.py` chạy **chính** `app.py`/`core.py` cho mọi ngày t có số đo hợp lệ (2016-11-10 → 2026-11-30) và lưu kết quả JSON. Vì dữ liệu là bản chụp cố định, kết quả mỗi ngày là xác định; site không cài lại thuật toán bằng ngôn ngữ khác.
+- `scripts/build_series.py` tạo chuỗi PM2.5 thực đo và dự báo cho biểu đồ.
+- `scripts/verify_parity.py` đối chiếu từng ngày mẫu giữa web Flask gốc và JSON (giá trị, AQI, mức), và đối chiếu với notebook D4 (trạm 7440, t = 2023-07-16: Elastic Net 14,82 µg/m³, 1 927 mẫu).
+- Workflow `.github/workflows/cloudflare.yml` tính 24 phần song song, đối chiếu, rồi deploy khi có secret `CLOUDFLARE_API_TOKEN`.
+
+Chạy thử cục bộ: `python cloudflare/scripts/precompute.py --out cloudflare/public/data --days 2026-11-22`, `ALLOW_MISSING=1 python cloudflare/scripts/build_series.py --out cloudflare/public/data`, rồi `cd cloudflare && npx wrangler dev`.
+
+Website Render cũ vẫn giữ nguyên cho tới khi bản Cloudflare được nghiệm thu.
+
 ## Triển khai Render
 Chỉ chia sẻ dữ liệu khi đã xác minh quyền phân phối. Tạo repository riêng tư, tải các file trong thư mục này lên thư mục gốc. Trong Render chọn New > Web Service, kết nối repository, chọn Python, Build Command `pip install -r requirements.txt`, Start Command `gunicorn --workers 1 --threads 2 --timeout 180 --bind 0.0.0.0:$PORT app:app`. Kiểm tra chi phí và quyền truy cập trước khi triển khai. Không cần sửa notebook gốc. Dữ liệu là bản chụp lưu sẵn, không cập nhật trực tuyến.
 

@@ -6,3 +6,6 @@ __pycache__/
 # Dữ liệu nghiên cứu chỉ dùng nội bộ khi chưa xác minh quyền phân phối.
 /features.csv
 /weather_daily.csv
+
+# Dữ liệu sinh ra khi build bản Cloudflare (tạo lại bằng cloudflare/scripts/precompute.py)
+/cloudflare/public/data/

@@ -1,0 +1,86 @@
+name: Cloudflare site (precompute, verify, deploy)
+# 1) Tính sẵn dự báo cho mọi ngày t hợp lệ bằng chính app.py/core.py (24 phần song song).
+# 2) Gộp, tạo chuỗi biểu đồ, đối chiếu với web Flask gốc + notebook D4 (verify_parity.py).
+# 3) Deploy Workers Static Assets nếu có secret CLOUDFLARE_API_TOKEN (Workers Scripts:Edit, Account Settings:Read).
+on:
+  push:
+    branches: [main]
+    paths: ['app.py', 'core.py', '*.csv.gz.b64', 'demo_forecast.json', 'cloudflare/**', '.github/workflows/cloudflare.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: pm25-cloudflare
+env:
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  precompute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python cloudflare/scripts/precompute.py --out out --shard ${{ matrix.shard }} --shards 24
+      - uses: actions/upload-artifact@v4
+        with:
+          name: days-${{ matrix.shard }}
+          path: out/days/
+          retention-days: 7
+
+  assemble:
+    needs: precompute
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 55f9697516d04652d71dc75765f2bcf0
+      APP_URL: https://pm25-hcm.<account>.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: days-*
+          path: cloudflare/public/data/days
+          merge-multiple: true
+      - name: meta + chart series (fails if any valid day is missing)
+        run: |
+          python cloudflare/scripts/precompute.py --out cloudflare/public/data --days 2026-11-22
+          python cloudflare/scripts/build_series.py --out cloudflare/public/data
+          ls cloudflare/public/data/days | wc -l
+      - name: Parity with the original Flask web and notebook D4
+        run: python cloudflare/scripts/verify_parity.py --data cloudflare/public/data --sample 40 --report parity.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pm25-site
+          path: |
+            cloudflare/public/
+            parity.json
+          retention-days: 30
+      - uses: actions/setup-node@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          node-version: 22
+      - name: Deploy (Workers Static Assets)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: cloudflare
+        run: npx --yes wrangler@4 deploy
+      - name: Smoke test (production URL)
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          sleep 5
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$APP_URL/")" = "200"
+          curl -fsS "$APP_URL/data/meta.json" | head -c 200; echo
+          curl -fsS "$APP_URL/data/days/2026-11-22.json" | grep -q '"value":30.99'

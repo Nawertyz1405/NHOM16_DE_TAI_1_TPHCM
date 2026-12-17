@@ -1,0 +1,9 @@
+{
+  // Website PM2.5 trên Cloudflare: Worker chỉ phục vụ tài sản tĩnh (Workers Static Assets, gói Free).
+  // public/data được tạo trong CI bằng scripts/precompute.py (chính mã app.py/core.py gốc).
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "pm25-hcm",
+  "compatibility_date": "2026-12-01",
+  "account_id": "55f9697516d04652d71dc75765f2bcf0",
+  "assets": { "directory": "./public", "not_found_handling": "404-page" }
+}
