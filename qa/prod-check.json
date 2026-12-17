@@ -23,7 +23,7 @@
      "waitFor": "#result:not([hidden])"
     }
    ],
-   "expect": "Mô hình được chọn"
+   "expect": "Sai số tuyệt đối"
   },
   {
    "name": "forecast-2023-07-16",
@@ -42,7 +42,7 @@
      "waitFor": "#result:not([hidden])"
     }
    ],
-   "expect": "Mô hình được chọn"
+   "expect": "Sai số tuyệt đối"
   }
  ]
 }
