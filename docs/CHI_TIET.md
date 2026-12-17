@@ -19,7 +19,7 @@ Bản Cloudflare chứa kết quả **tính sẵn bằng chính `app.py`/`core.p
 |---|---|
 | Đối chiếu JSON với web Flask gốc (giá trị, AQI, mức) | 40/40 ngày mẫu PASS + 2026-11-22 |
 | Đối chiếu notebook D4 (trạm 7440, t = 2023-07-16, Elastic Net 14,82 µg/m³, 1.927 mẫu) | PASS |
-| Production, Chromium desktop + mobile, chọn ngày và xem dự báo | [docs/evidence/production/](docs/evidence/production/) |
+| Production, Chromium desktop + mobile, chọn ngày và xem dự báo | [docs/evidence/production/](evidence/production/) |
 
 Dữ liệu là bản chụp cố định (không cập nhật trực tuyến); không đại diện toàn TP.HCM, không phải cảnh báo chính thức; lời khuyên chỉ mang tính tham khảo.
 
