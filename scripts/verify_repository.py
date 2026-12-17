@@ -29,6 +29,18 @@ for name in ["Phan_A", "Phan_B", "Phan_C", "Phan_D"]:
         except Exception as e:
             errors.append(f"Notebook JSON lỗi {p.name}: {e}")
 
+# Đối chiếu SHA-256 với docs/FILE_MANIFEST_SHA256.csv (phát hiện tệp bị sửa sau khi công bố).
+import hashlib
+manifest = ROOT / "docs" / "FILE_MANIFEST_SHA256.csv"
+if manifest.is_file():
+    with manifest.open(encoding="utf-8-sig", newline="") as f:
+        for row in csv.DictReader(f):
+            p = ROOT / row["relative_path"]
+            if not p.is_file():
+                errors.append(f"Manifest: thiếu {row['relative_path']}")
+            elif hashlib.sha256(p.read_bytes()).hexdigest() != row["sha256"]:
+                errors.append(f"Manifest: SHA-256 khác {row['relative_path']}")
+
 for rel in [
     "results/part_D/D5/D5_07_TONG_HOP_5_KHOI_MEAN_SD.csv",
     "results/part_D/D5/D5_02_KIEM_TOAN_RO_RI.csv",

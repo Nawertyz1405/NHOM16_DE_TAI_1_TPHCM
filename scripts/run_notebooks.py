@@ -56,7 +56,7 @@ def main() -> int:
         print("Không dán khóa vào notebook, README hoặc Git.")
         return 2
 
-    run_id = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
+    run_id = dt.datetime.now().strftime("%Y%m%d_%H%M%S") + f"_{os.getpid()}"  # unique even when parts run in parallel
     run_dir = ROOT / "reproduction" / "runs" / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
     print(f"\nThư mục lưu kết quả lượt chạy: {run_dir.relative_to(ROOT)}")

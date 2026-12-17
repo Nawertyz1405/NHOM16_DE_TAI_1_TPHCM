@@ -1,0 +1,23 @@
+part,file,status,old_rows,new_rows,changed_columns,changed_cells,tolerance
+A,A1/a1_condition_number_5_seeds.csv,EXACT,25.0,25.0,,,
+A,A1/a1_condition_number_comparison.csv,EXACT,5.0,5.0,,,
+A,A1/a1_condition_number_mean_sd.csv,EXACT,5.0,5.0,,,
+A,A2/a2_ridge_path.csv,DIFFERENT,50.0,50.0,lambda,1.0,CLOSE(rtol1e-9)
+A,A4/a4_chi_tiet_sgd_thuan_va_hieu_chinh.csv,EXACT,5.0,5.0,,,
+A,A4/a4_cv_rolling_origin_theo_lambda.csv,EXACT,25.0,25.0,,,
+A,A4/a4_cv_rolling_origin_tom_tat.csv,EXACT,5.0,5.0,,,
+A,A4/a4_doi_chieu_ridge_sklearn.csv,EXACT,4.0,4.0,,,
+A,A4/a4_rolling_origin_folds.csv,EXACT,6.0,6.0,,,
+B,B/B1_KIEM_CHUNG.csv,EXACT,16.0,16.0,,,
+B,B/B2_KIEM_CHUNG.csv,EXACT,17.0,17.0,,,
+B,B/B3a_KIEM_CHUNG.csv,EXACT,7.0,7.0,,,
+B,B/B3b_KIEM_CHUNG.csv,EXACT,10.0,10.0,,,
+B,B/B4a_KIEM_CHUNG.csv,EXACT,7.0,7.0,,,
+B,B/B4b_KIEM_CHUNG.csv,EXACT,7.0,7.0,,,
+B,B/B5a_KIEM_CHUNG.csv,DIFFERENT,16.0,16.0,Giá trị,3.0,CLOSE(rtol1e-9)
+B,B/B5b_KIEM_CHUNG.csv,DIFFERENT,9.0,9.0,Giá trị,5.0,CLOSE(rtol1e-9)
+B,B/B6_KIEM_CHUNG.csv,EXACT,27.0,27.0,,,
+C,C1/c1_results.csv,EXACT,3.0,3.0,,,
+C,C2/c2_bias_variance.csv,EXACT,15.0,15.0,,,
+C,C3/c3_multicollinearity.csv,EXACT,3.0,3.0,,,
+C,C5/c5_convergence_kappa.csv,DIFFERENT,4.0,4.0,err_final,2.0,CLOSE(rtol1e-9)
