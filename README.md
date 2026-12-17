@@ -8,6 +8,13 @@ Bài tập lớn Học máy cơ bản · Đề tài 1 · Nhóm 16 · Trường �
 
 **Website dự báo:** https://pm25-hcm.pages.dev
 
+## Dự án dùng để làm gì
+
+Đề tài nghiên cứu cách dùng hồi quy tuyến tính có chính quy hóa (Ridge, Lasso, Elastic Net) để dự báo bụi mịn PM2.5 ngày kế tiếp tại TP.HCM, và giải thích vì sao chính quy hóa giúp mô hình bớt quá khớp (đánh đổi độ chệch – phương sai).
+
+- Phần A–C: lý thuyết và thực nghiệm có thể chạy lại, kiểm chứng kết quả.
+- Phần D: ứng dụng thực tế — thu thập dữ liệu trạm đo và thời tiết, chọn mô hình, dự báo ngày t+1. Kết quả được đưa lên website ở trên.
+
 ## Cài và chạy
 
 **Google Colab:** mở notebook trong `notebooks/` và chạy lần lượt từ trên xuống. Phần D cần `OPENAQ_API_KEY`, đặt trong Colab Secrets.
