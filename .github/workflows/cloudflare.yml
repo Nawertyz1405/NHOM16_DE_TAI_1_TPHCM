@@ -7,13 +7,20 @@ on:
     branches: [main]
     paths: ['app.py', 'core.py', '*.csv.gz.b64', 'demo_forecast.json', 'cloudflare/**', '.github/workflows/cloudflare.yml']
   workflow_dispatch:
+    inputs:
+      from_run:
+        description: 'Deploy the verified pm25-site artifact of this earlier run id (skips the 24-shard precompute)'
+        required: false
+        default: ''
 permissions:
   contents: read
+  actions: read
 concurrency: pm25-cloudflare
 env:
   OPENBLAS_NUM_THREADS: '1'
 jobs:
   precompute:
+    if: inputs.from_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -35,6 +42,7 @@ jobs:
           retention-days: 7
 
   assemble:
+    if: inputs.from_run == ''
     needs: precompute
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -79,6 +87,42 @@ jobs:
         run: npx --yes wrangler@4 deploy
       - name: Smoke test (production URL)
         if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          sleep 5
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$APP_URL/")" = "200"
+          curl -fsS "$APP_URL/data/meta.json" | head -c 200; echo
+          curl -fsS "$APP_URL/data/days/2026-11-22.json" | grep -q '"value":30.99'
+
+  redeploy:
+    # Re-deploys an already verified site (meta, series and parity.json PASS come from that run's assemble job).
+    if: inputs.from_run != ''
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 55f9697516d04652d71dc75765f2bcf0
+      APP_URL: https://pm25-hcm.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: pm25-site
+          path: site
+          run-id: ${{ inputs.from_run }}
+          github-token: ${{ github.token }}
+      - name: Use the verified data
+        run: |
+          rm -rf cloudflare/public/data && cp -r site/cloudflare/public/data cloudflare/public/data
+          python3 -c "import json;r=json.load(open('site/parity.json'));print(json.dumps(r)[:300])"
+          ls cloudflare/public/data/days | wc -l
+      - name: Check token
+        run: test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Secret CLOUDFLARE_API_TOKEN is not set in this repository"; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy (Workers Static Assets)
+        working-directory: cloudflare
+        run: npx --yes wrangler@4 deploy
+      - name: Smoke test (production URL)
         run: |
           sleep 5
           test "$(curl -s -o /dev/null -w '%{http_code}' "$APP_URL/")" = "200"
