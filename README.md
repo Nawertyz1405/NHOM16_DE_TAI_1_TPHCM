@@ -6,6 +6,18 @@ Bài tập lớn Học máy cơ bản · Đề tài 1 · Nhóm 16 · Trường �
 
 [ Notebook Phần D ](notebooks/Phan_D.ipynb) · [ Datasheet ](docs/DATASHEET_TPHCM.md) · [ Model Card ](docs/MODEL_CARD_PM25.md) · [ Tái lập ](docs/HUONG_DAN_TAI_LAP.md)
 
+## Demo và kiểm chứng (17/12/2026)
+
+| Mục | Kết quả | Minh chứng |
+|---|---|---|
+| Website dự báo (bản ổn định, Cloudflare) | **https://pm25-hcm.pages.dev** — kết quả tính sẵn bằng mã web gốc, đối chiếu notebook D4 PASS | repo [du_bao_pm2.5_ngay_ke_tiep_tai_hcm](https://github.com/Nawertyz1405/du_bao_pm2.5_ngay_ke_tiep_tai_hcm) |
+| Chạy lại notebook Phần A, B, C từ đầu (môi trường sạch, phiên bản cố định) | 3/3 PASS | `reproduction/evidence/rerun_20261217/execution_summary.txt` |
+| Đối chiếu 20 tệp CSV kết quả A–C với bản đã nộp | 16 khớp tuyệt đối, 4 khớp trong sai số dấu phẩy động, 0 sai lệch thực chất | `reproduction/evidence/rerun_20261217/CSV_COMPARISON_ABC.csv` |
+| Toàn vẹn kho (SHA-256, 250 tệp) | PASS | `python scripts/verify_repository.py` |
+| Phần D (thu thập OpenAQ) | chưa chạy lại: cần `OPENAQ_API_KEY` của nhóm | [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md) |
+
+Chi tiết lỗi phát hiện và xử lý: [ACCEPTANCE_REPORT.md](ACCEPTANCE_REPORT.md) · [docs/QA_REPORT_2026-12-17.md](docs/QA_REPORT_2026-12-17.md).
+
 
 ## Web dự báo PM2.5
 
@@ -30,7 +42,7 @@ Web nhận ngày đích `t+1`, tự xác định ngày đầu vào `t`, sử d�
 - [Mã nguồn web và hướng dẫn triển khai](https://github.com/Nawertyz1405/NHOM16_DE_TAI_1_TPHCM/tree/streamlit-web/web)
 - [GitHub Actions – kiểm thử bản tối ưu](https://github.com/Nawertyz1405/NHOM16_DE_TAI_1_TPHCM/actions/runs/49208640503): 11/11 ca PASS trên Python 3.11 và 11/11 ca PASS trên Python 3.14. Kiểm thử tự động không thay thế xác minh API thật trên máy chủ.
 
-[Website dự phòng Render](https://pm25-nhom16-hcm.onrender.com) sử dụng bản chụp dữ liệu nghiên cứu đã lưu, không có đầy đủ chức năng cập nhật trực tuyến như bản Streamlit. Notebook vẫn là nguồn nghiên cứu chính. Quyền phân phối một số nguồn dữ liệu còn cần xác minh.
+[Website Cloudflare](https://pm25-hcm.pages.dev) và [bản Render cũ](https://pm25-nhom16-hcm.onrender.com) sử dụng bản chụp dữ liệu nghiên cứu đã lưu, không có đầy đủ chức năng cập nhật trực tuyến như bản Streamlit. Notebook vẫn là nguồn nghiên cứu chính. Quyền phân phối một số nguồn dữ liệu còn cần xác minh.
 
 ## 1. Tổng quan
 
