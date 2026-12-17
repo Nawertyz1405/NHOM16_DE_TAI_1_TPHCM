@@ -34,7 +34,7 @@ async function visit(page, vp, { name, path: p, expect, actions }) {
   if (actions?.length) { await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(800); }
   const nav = await page.evaluate(() => { const n = performance.getEntriesByType('navigation')[0]; return n ? { ttfb: Math.round(n.responseStart), dcl: Math.round(n.domContentLoadedEventEnd) } : {}; });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  const text = await page.evaluate(() => document.body.innerText.slice(0, 8000));
+  const text = await page.evaluate(() => document.body.innerText);
   const ok = res && res.status() < 400 && overflow <= 1 && errors.length === 0 && failed.length === 0 && (!expect || text.includes(expect));
   const shot = `${vp}-${name}.png`;
   await page.screenshot({ path: path.join(out, shot), fullPage: false });
