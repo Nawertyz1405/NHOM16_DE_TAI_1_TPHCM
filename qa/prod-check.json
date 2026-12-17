@@ -42,7 +42,7 @@
      "waitFor": "#result:not([hidden])"
     }
    ],
-   "expect": "Sai số tuyệt đối"
+   "expect": "14,82"
   }
  ]
 }
