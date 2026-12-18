@@ -10,7 +10,7 @@ Bài tập lớn Học máy cơ bản · Đề tài 1 · Nhóm 16 · Trường �
 
 | Mục | Kết quả | Minh chứng |
 |---|---|---|
-| Website dự báo (bản ổn định, Cloudflare) | **https://pm25-hcm.pages.dev** — kết quả tính sẵn bằng mã web gốc, đối chiếu notebook D4 PASS | repo [du_bao_pm2.5_ngay_ke_tiep_tai_hcm](https://github.com/Nawertyz1405/du_bao_pm2.5_ngay_ke_tiep_tai_hcm) |
+| Website dự báo (bản ổn định, Cloudflare) | **https://pm25-hcm.pages.dev** — kết quả tính sẵn bằng mã web gốc, đối chiếu notebook D4 PASS | thư mục [web/](../web/) |
 | Chạy lại notebook Phần A, B, C từ đầu (môi trường sạch, phiên bản cố định) | 3/3 PASS | `reproduction/evidence/rerun_20261217/execution_summary.txt` |
 | Đối chiếu 20 tệp CSV kết quả A–C với bản đã nộp | 16 khớp tuyệt đối, 4 khớp trong sai số dấu phẩy động, 0 sai lệch thực chất | `reproduction/evidence/rerun_20261217/CSV_COMPARISON_ABC.csv` |
 | Toàn vẹn kho (SHA-256, 250 tệp) | PASS | `python scripts/verify_repository.py` |

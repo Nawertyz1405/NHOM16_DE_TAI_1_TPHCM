@@ -2,12 +2,17 @@ name: Test PM2.5 web
 on:
   push:
     branches: [main]
+    paths: ['web/**', '.github/workflows/web-tests.yml']
   pull_request:
+    paths: ['web/**']
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
     env:
       OPENBLAS_NUM_THREADS: '1'
     steps:

@@ -1,8 +1,8 @@
 # Dự báo PM2.5 ngày kế tiếp tại TP.HCM – Website
 
-[![Test PM2.5 web](https://github.com/Nawertyz1405/du_bao_pm2.5_ngay_ke_tiep_tai_hcm/actions/workflows/web-tests.yml/badge.svg)](https://github.com/Nawertyz1405/du_bao_pm2.5_ngay_ke_tiep_tai_hcm/actions/workflows/web-tests.yml)
-[![Cloudflare site](https://github.com/Nawertyz1405/du_bao_pm2.5_ngay_ke_tiep_tai_hcm/actions/workflows/cloudflare.yml/badge.svg)](https://github.com/Nawertyz1405/du_bao_pm2.5_ngay_ke_tiep_tai_hcm/actions/workflows/cloudflare.yml)
-[![Production check](https://github.com/Nawertyz1405/du_bao_pm2.5_ngay_ke_tiep_tai_hcm/actions/workflows/prod-check.yml/badge.svg)](https://github.com/Nawertyz1405/du_bao_pm2.5_ngay_ke_tiep_tai_hcm/actions/workflows/prod-check.yml)
+[![Test PM2.5 web](https://github.com/Nawertyz1405/NHOM16_DE_TAI_1_TPHCM/actions/workflows/web-tests.yml/badge.svg)](https://github.com/Nawertyz1405/NHOM16_DE_TAI_1_TPHCM/actions/workflows/web-tests.yml)
+[![Cloudflare site](https://github.com/Nawertyz1405/NHOM16_DE_TAI_1_TPHCM/actions/workflows/cloudflare.yml/badge.svg)](https://github.com/Nawertyz1405/NHOM16_DE_TAI_1_TPHCM/actions/workflows/cloudflare.yml)
+[![Production check](https://github.com/Nawertyz1405/NHOM16_DE_TAI_1_TPHCM/actions/workflows/prod-check.yml/badge.svg)](https://github.com/Nawertyz1405/NHOM16_DE_TAI_1_TPHCM/actions/workflows/prod-check.yml)
 
 Website của đề tài nghiên cứu NHOM16 (repo phân tích: [NHOM16_DE_TAI_1_TPHCM](https://github.com/Nawertyz1405/NHOM16_DE_TAI_1_TPHCM)): nhập ngày t, website trả dự báo PM2.5 trung bình ngày t+1, mức VN_AQI, lời khuyên theo mức, so sánh với số đo thực tế và biểu đồ 30 ngày.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tạo lại docs/FILE_MANIFEST_SHA256.csv cho mọi tệp được theo dõi (bỏ .git, reproduction/runs, cache)."""
+"""Tạo lại docs/FILE_MANIFEST_SHA256.csv cho mọi tệp được theo dõi (bỏ .git, reproduction/runs, cache, ảnh kiểm tra production do CI tự cập nhật)."""
 from pathlib import Path
 import csv, hashlib
 
@@ -10,7 +10,7 @@ OUT = ROOT / "docs" / "FILE_MANIFEST_SHA256.csv"
 def files():
     for p in sorted(ROOT.rglob("*")):
         rel = p.relative_to(ROOT)
-        if not p.is_file() or any(part in SKIP for part in rel.parts) or rel.as_posix().startswith("reproduction/runs/"):
+        if not p.is_file() or any(part in SKIP for part in rel.parts) or rel.as_posix().startswith(("reproduction/runs/", "web/docs/evidence/", "web/cloudflare/public/data/")):
             continue
         if rel == OUT.relative_to(ROOT):
             continue  # the manifest cannot contain its own hash

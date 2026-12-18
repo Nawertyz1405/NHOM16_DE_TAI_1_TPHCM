@@ -6,14 +6,15 @@ Bài tập lớn Học máy cơ bản · Đề tài 1 · Nhóm 16 · Trường �
 
 [ Notebook Phần D ](notebooks/Phan_D.ipynb) · [ Datasheet ](docs/DATASHEET_TPHCM.md) · [ Model Card ](docs/MODEL_CARD_PM25.md) · [ Tái lập ](docs/HUONG_DAN_TAI_LAP.md)
 
-**Website dự báo:** https://pm25-hcm.pages.dev
+**Website dự báo:** https://pm25-hcm.pages.dev — mã nguồn trong thư mục [`web/`](web/) (chạy: `cd web && pip install -r requirements.txt && python app.py`).
 
 ## Dự án dùng để làm gì
 
 Đề tài nghiên cứu cách dùng hồi quy tuyến tính có chính quy hóa (Ridge, Lasso, Elastic Net) để dự báo bụi mịn PM2.5 ngày kế tiếp tại TP.HCM, và giải thích vì sao chính quy hóa giúp mô hình bớt quá khớp (đánh đổi độ chệch – phương sai).
 
 - Phần A–C: lý thuyết và thực nghiệm có thể chạy lại, kiểm chứng kết quả.
-- Phần D: ứng dụng thực tế — thu thập dữ liệu trạm đo và thời tiết, chọn mô hình, dự báo ngày t+1. Kết quả được đưa lên website ở trên.
+- Phần D: ứng dụng thực tế — thu thập dữ liệu trạm đo và thời tiết, chọn mô hình, dự báo ngày t+1.
+- `web/`: website cho người dùng chọn ngày và xem dự báo, dùng đúng mô hình của Phần D.
 
 ## Cài và chạy
 

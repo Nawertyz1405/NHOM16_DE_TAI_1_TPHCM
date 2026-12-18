@@ -1,4 +1,6 @@
-# Dự báo PM2.5 ngày kế tiếp tại TP.HCM
+# Website dự báo PM2.5 ngày kế tiếp tại TP.HCM
+
+Thư mục `web/` của repo đề tài NHOM16 (trước đây là repo riêng `du_bao_pm2.5_ngay_ke_tiep_tai_hcm`, lịch sử commit được giữ nguyên).
 
 Nhập ngày t, website dự báo nồng độ PM2.5 trung bình ngày t+1, mức VN_AQI và lời khuyên, kèm so sánh với số đo thực tế.
 
@@ -17,6 +19,7 @@ Người dân TP.HCM muốn biết ngày mai không khí có ô nhiễm không �
 Cần Python 3.10 trở lên.
 
 ```bash
+cd web
 python -m pip install -r requirements.txt
 python app.py
 ```
