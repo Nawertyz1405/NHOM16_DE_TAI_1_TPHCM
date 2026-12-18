@@ -164,7 +164,9 @@ def main():
     nan_mismatch = {c: int((mine[c].isna() != win[c].isna()).sum()) for c in check_cols if c in mine}
     parity_ok = all(v is not None and (np.isnan(v) or v < 1e-6) for v in diffs.values()) and not any(nan_mismatch.values())
 
-    new = feat[feat.date.gt(snap_max)].copy()
+    # Như D4.8: chỉ dùng ngày đã kết thúc (giờ Việt Nam); ngày hôm nay còn đang đo nên chưa đưa vào.
+    closed = pd.Timestamp.now(tz='Asia/Ho_Chi_Minh').normalize().tz_localize(None) - pd.Timedelta(days=1)
+    new = feat[feat.date.gt(snap_max) & feat.date.le(closed)].copy()
     # Ngày cuối của bản chụp chưa có nhãn t+1 lúc chụp; nay đã có số đo ngày sau nên điền nhãn (chỉ hàng này).
     last = feat[feat.date.eq(snap_max)]
     fix = {}
