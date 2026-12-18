@@ -1,0 +1,92 @@
+name: PM2.5 live update (daily)
+# Mỗi ngày: tải giờ đo PM2.5 mới của trạm CMT8 (OpenAQ) và khí tượng ERA5 (Open-Meteo), dựng đặc trưng bằng
+# chính hàm D2/D3 của notebooks/Phan_D.ipynb (dừng nếu dựng lại 30 ngày cuối không khớp bản chụp), tính dự báo
+# các ngày mới bằng web/app.py + core.py, rồi deploy https://pm25-hcm.pages.dev.
+on:
+  schedule:
+    - cron: '41 23 * * *'      # 06:41 giờ Việt Nam
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency: pm25-live
+env:
+  OPENBLAS_NUM_THREADS: '1'
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: web
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 55f9697516d04652d71dc75765f2bcf0
+      APP_URL: https://pm25-hcm.pages.dev
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: web/requirements.txt
+      - run: pip install -r requirements.txt requests
+      - name: Fetch new hours and rebuild features (notebook D2/D3 code)
+        env:
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+        run: |
+          test -n "$OPENAQ_API_KEY" || { echo "::error::Secret OPENAQ_API_KEY is not set"; exit 1; }
+          python live/update_live.py
+          cat live/status.json
+      - name: Commit live data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live/features_live.csv live/weather_daily_live.csv live/pm25_hourly.csv live/era5_hourly.csv live/status.json
+          git diff --cached --quiet || git commit -q -m "data: cập nhật PM2.5 CMT8 $(date -u +%F) [skip ci]"
+          git pull --rebase -q origin main && git push -q origin HEAD:main
+      - name: Previous site (all precomputed days)
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=pm25-site&per_page=20" \
+                 --jq '[.artifacts[]|select(.expired==false)]|sort_by(.created_at)|last|.workflow_run.id')
+          test -n "$id" && test "$id" != null || { echo "::error::No pm25-site artifact; run 'Cloudflare site' once first"; exit 1; }
+          echo "from run $id"
+          gh run download "$id" -R "$GITHUB_REPOSITORY" -n pm25-site -D site
+          rm -rf cloudflare/public/data && cp -r site/cloudflare/public/data cloudflare/public/data
+      - name: Forecast new days (+ recompute the last 5 days: late data, actual values)
+        run: |
+          days=$(python - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, '.'); os.environ.pop('PM25_DEMO_PASSWORD', None)
+          import app as web
+          v = sorted(web.df.loc[web.VALID_OBSERVATIONS & web.df.station_id.eq(3276359), 'date'].dt.strftime('%Y-%m-%d').unique())
+          have = {p[:-5] for p in os.listdir('cloudflare/public/data/days')}
+          print(' '.join(sorted(set(v[-5:]) | {d for d in v if d not in have})))
+          PY
+          )
+          echo "days: $days"
+          for d in $days; do rm -f "cloudflare/public/data/days/$d.json"; done
+          python cloudflare/scripts/precompute.py --out cloudflare/public/data --days $days
+          python cloudflare/scripts/build_series.py --out cloudflare/public/data
+          ls cloudflare/public/data/days | wc -l
+      - name: Parity with the Flask web (random sample incl. new days)
+        run: python cloudflare/scripts/verify_parity.py --data cloudflare/public/data --sample 12 --report parity.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pm25-site
+          path: |
+            web/cloudflare/public/
+            web/parity.json
+          retention-days: 90
+      - name: Deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        working-directory: web/cloudflare
+        run: npx --yes wrangler@4 deploy
+      - name: Smoke test
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          sleep 5
+          last=$(python -c "import json;print(json.load(open('live/status.json'))['last_valid_day'])")
+          curl -fsS "$APP_URL/data/meta.json" | grep -q "\"max_date\": \"$last\""
+          curl -fsS "$APP_URL/data/days/$last.json" | head -c 200; echo

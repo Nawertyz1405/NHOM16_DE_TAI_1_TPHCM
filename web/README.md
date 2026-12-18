@@ -28,10 +28,9 @@ Mở http://127.0.0.1:8000.
 
 ## Cách dùng
 
-1. Chọn **Ngày dữ liệu đầu vào (t)** (có dữ liệu từ 10/11/2016 đến 30/11/2026).
-2. Bấm **Xem dự báo**.
-3. Xem giá trị dự báo, mức AQI, sai số so với thực đo và biểu đồ 30 ngày.
+1. Chọn **Ngày muốn xem dự báo** – kết quả hiện ngay, mặc định là ngày mới nhất.
+2. Xem giá trị dự báo, mức AQI, sai số so với thực đo và biểu đồ 30 ngày.
 
-Dữ liệu là bản chụp cố định, không cập nhật trực tuyến; không phải cảnh báo chính thức.
+Dữ liệu đến 30/11/2026 là bản chụp nghiên cứu; sau đó số đo trạm CMT8 được cập nhật tự động mỗi sáng (`live/update_live.py`, workflow `PM2.5 live update`). Đây không phải cảnh báo chính thức.
 
 Tài liệu chi tiết (bản Cloudflare, đối chiếu kết quả, nguồn dữ liệu): [docs/CHI_TIET.md](docs/CHI_TIET.md)

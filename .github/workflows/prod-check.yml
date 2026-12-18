@@ -3,7 +3,7 @@ name: Production check (real browser)
 # commits the evidence to web/docs/evidence/production/<date>/.
 on:
   workflow_run:
-    workflows: ['Cloudflare site (precompute, verify, deploy)']
+    workflows: ['Cloudflare site (precompute, verify, deploy)', 'PM2.5 live update (daily)']
     types: [completed]
   workflow_dispatch:
 permissions:

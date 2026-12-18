@@ -1,0 +1,47 @@
+{
+ "updated_utc": "2026-12-18T01:28:04+00:00",
+ "station_id": 3276359,
+ "snapshot_last_day": "2026-11-30",
+ "live_days": 2,
+ "live_valid_days": 2,
+ "last_valid_day": "2026-12-02",
+ "last_hour_utc": "2026-12-02T08:00:00+00:00",
+ "last_weather_hour_utc": "2026-11-26T23:00:00+00:00",
+ "snapshot_label_fix": {
+  "date": "2026-11-30",
+  "target_pm25_t1": 30.979166666666668,
+  "next_date": "2026-12-01"
+ },
+ "parity_last30_vs_snapshot": {
+  "ok": true,
+  "max_abs_diff": {
+   "pm25_target_observed": 7.105427357601002e-15,
+   "pm25_lag0": 7.105427357601002e-15,
+   "pm25_lag1": 7.105427357601002e-15,
+   "pm25_lag7": 7.105427357601002e-15,
+   "pm25_lag14": 7.105427357601002e-15,
+   "pm25_roll_mean_7": 7.105427357601002e-15,
+   "pm25_roll_mean_14": 3.552713678800501e-15,
+   "temp_mean": 3.552713678800501e-15,
+   "rh_mean": 0.0,
+   "wind_u_mean": 8.881784197001252e-16,
+   "is_tet": 0.0,
+   "fourier_sin1": 0.0
+  },
+  "nan_mismatch": {
+   "pm25_target_observed": 0,
+   "pm25_lag0": 0,
+   "pm25_lag1": 0,
+   "pm25_lag7": 0,
+   "pm25_lag14": 0,
+   "pm25_roll_mean_7": 0,
+   "pm25_roll_mean_14": 0,
+   "temp_mean": 0,
+   "rh_mean": 0,
+   "wind_u_mean": 0,
+   "is_tet": 0,
+   "fourier_sin1": 0
+  }
+ },
+ "fetch": []
+}

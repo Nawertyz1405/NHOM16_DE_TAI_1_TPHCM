@@ -52,6 +52,16 @@ def read_csv_snapshot(name):
 
 df=read_csv_snapshot('features.csv'); df.columns=[c.split(' – ')[0] for c in df.columns]
 df['date'] = pd.to_datetime(df['date'], format='%Y-%m-%d')
+# Dữ liệu mới sau bản chụp (live/update_live.py dựng bằng chính hàm D2/D3 của notebook); bản chụp giữ nguyên.
+LIVE_DIR = Path(__file__).with_name('live')
+if (LIVE_DIR / 'features_live.csv').is_file():
+    _live = pd.read_csv(LIVE_DIR / 'features_live.csv'); _live.columns = [c.split(' – ')[0] for c in _live.columns]
+    _live['date'] = pd.to_datetime(_live['date'], format='%Y-%m-%d')
+    _fix = json.loads((LIVE_DIR / 'status.json').read_text(encoding='utf-8')).get('snapshot_label_fix') if (LIVE_DIR / 'status.json').is_file() else None
+    if _fix:  # nhãn t+1 của ngày cuối bản chụp, nay đã có số đo ngày sau
+        _m = df['station_id'].eq(_live['station_id'].iloc[0]) & df['date'].eq(pd.Timestamp(_fix['date'])) & df['target_pm25_t1'].isna()
+        df.loc[_m, 'target_pm25_t1'] = _fix['target_pm25_t1']; df.loc[_m, 'next_date'] = _fix['next_date']
+    df = pd.concat([df, _live[df.columns]], ignore_index=True).drop_duplicates(['station_id', 'date'], keep='first').reset_index(drop=True)
 VALID_OBSERVATIONS = df['pm25_target_observed'].notna() & df['quality_status'].eq('VALID')
 features=['pm25_lag'+str(k) for k in [0,1,2,3,7,14]]+['pm25_roll_mean_7','pm25_roll_mean_14','day_of_week','is_weekend','month','day_of_year','is_dry_season','is_tet','is_pre_tet','is_post_tet','fourier_sin1','fourier_cos1','fourier_sin2','fourier_cos2','temp_mean','rh_mean','precip_sum','pressure_mean','wind_speed_mean','wind_u_mean','wind_v_mean']+[c for c in df if c.startswith(('fire_','frp_','straw_','station_327'))]
 assert len(features)==37, features
@@ -111,6 +121,8 @@ def compare(sid, day, r):
  return dict(value=actual,aqi=aqi,level=classify_vn_aqi_level(aqi),hours=hours,error=abs(r['value']-actual),signed=r['value']-actual,pct=abs(r['value']-actual)/actual*100 if actual>0 else None)
 
 WEATHER=read_csv_snapshot('weather_daily.csv')
+if (LIVE_DIR / 'weather_daily_live.csv').is_file():  # khí tượng ngày mới; cùng ngày thì giữ bản đủ giờ hơn
+    WEATHER = pd.concat([WEATHER, pd.read_csv(LIVE_DIR / 'weather_daily_live.csv').round(3)], ignore_index=True).sort_values('hours', ascending=False, kind='stable').drop_duplicates(['station_id', 'date'], keep='first').sort_values(['station_id', 'date']).reset_index(drop=True)
 def weather_for(sid, day):
  t=pd.Timestamp(day)
  out=[]
