@@ -65,7 +65,8 @@ function weather(list) {
 
 async function show(iso, push) {
   if (!iso) return;
-  if (iso < meta.min_date || iso > meta.max_date) { $('#result').hidden = true; return status('Hãy chọn ngày trong phạm vi dữ liệu hiển thị.', true); }
+  if (iso > meta.max_date) { $('#result').hidden = true; return status(`Dữ liệu hiện có đến ${vnDate(meta.max_date)}. Ngày ${vnDate(iso)} chưa có số đo nên chưa dự báo được – hãy chọn ngày từ ${vnDate(meta.max_date)} trở về trước.`, true); }
+  if (iso < meta.min_date) { $('#result').hidden = true; return status(`Dữ liệu bắt đầu từ ${vnDate(meta.min_date)} – hãy chọn ngày từ đó trở đi.`, true); }
   if (!valid.has(iso)) { $('#result').hidden = true; return status('Không có dữ liệu PM2.5 hợp lệ vào ngày đã chọn. Không thể dự báo ngày kế tiếp.', true); }
   status('Đang tải kết quả…');
   let j;
