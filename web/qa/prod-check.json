@@ -7,17 +7,14 @@
    "expect": "Dự báo PM2.5 ngày kế tiếp"
   },
   {
-   "name": "forecast-2026-11-22",
+   "name": "forecast-2026-11-23",
    "path": "/",
    "actions": [
     {
      "fill": [
       "#day",
-      "2026-11-22"
+      "2026-11-23"
      ]
-    },
-    {
-     "click": "#pick button[type=submit]"
     },
     {
      "waitFor": "#result:not([hidden])"
@@ -26,23 +23,25 @@
    "expect": "Sai số tuyệt đối"
   },
   {
-   "name": "forecast-2023-07-16",
+   "name": "forecast-2023-07-17",
    "path": "/",
    "actions": [
     {
      "fill": [
       "#day",
-      "2023-07-16"
+      "2023-07-17"
      ]
-    },
-    {
-     "click": "#pick button[type=submit]"
     },
     {
      "waitFor": "#result:not([hidden])"
     }
    ],
    "expect": "14,82"
+  },
+  {
+   "name": "link-ngay",
+   "path": "/?ngay=2026-11-23",
+   "expect": "Dự báo cho ngày 23/11/2026"
   }
  ]
 }

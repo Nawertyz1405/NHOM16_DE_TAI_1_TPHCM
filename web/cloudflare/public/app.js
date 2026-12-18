@@ -12,11 +12,12 @@ const levelOf = Object.fromEntries(meta.levels.map((l) => [l.name, l]));
 const valid = new Set(meta.valid_days);
 
 const day = $('#day');
-day.min = meta.min_date; day.max = meta.max_date;
-$('#range').textContent = `Có dữ liệu từ ${vnDate(meta.min_date)} đến ${vnDate(meta.max_date)}. Một số ngày thiếu số đo hoặc chưa đủ lịch sử để dự báo.`;
+// The user picks the day to forecast (t+1); the model input is the measured day before it (t).
+const FIRST = addDays(meta.min_date, 1), LAST = addDays(meta.max_date, 1);
+day.min = FIRST; day.max = LAST;
+$('#range').textContent = `Chọn ngày từ ${vnDate(FIRST)} đến ${vnDate(LAST)}; kết quả hiện ngay khi chọn. Một số ngày thiếu số đo nên không dự báo được.`;
 $('#scale').innerHTML = meta.levels.map((l) => `<li style="background:${l.bg};color:${l.fg}">${esc(l.name)}<br>${esc(l.range)}</li>`).join('');
-const showNext = () => { $('#next').textContent = day.value ? `Ngày dự báo (t+1): ${vnDate(addDays(day.value, 1))}` : ''; };
-day.addEventListener('input', showNext);
+const showNext = () => { $('#next').textContent = day.value ? `Dự báo dựa trên số đo ngày ${vnDate(addDays(day.value, -1))}` : ''; };
 
 function status(msg, isError) {
   const s = $('#status'); s.hidden = !msg; s.className = 'card status' + (isError ? ' err' : ''); s.innerHTML = msg || '';
@@ -63,15 +64,16 @@ function weather(list) {
       : '<p>Chưa có dữ liệu khí tượng cho ngày này trong bộ dữ liệu.</p>'}</details>`).join('');
 }
 
-async function show(iso, push) {
-  if (!iso) return;
-  if (iso > meta.max_date) { $('#result').hidden = true; return status(`Dữ liệu hiện có đến ${vnDate(meta.max_date)}. Ngày ${vnDate(iso)} chưa có số đo nên chưa dự báo được – hãy chọn ngày từ ${vnDate(meta.max_date)} trở về trước.`, true); }
-  if (iso < meta.min_date) { $('#result').hidden = true; return status(`Dữ liệu bắt đầu từ ${vnDate(meta.min_date)} – hãy chọn ngày từ đó trở đi.`, true); }
-  if (!valid.has(iso)) { $('#result').hidden = true; return status('Không có dữ liệu PM2.5 hợp lệ vào ngày đã chọn. Không thể dự báo ngày kế tiếp.', true); }
+async function show(targetIso, push) {
+  if (!targetIso) return;
+  const iso = addDays(targetIso, -1); // ngày t có số đo
+  if (targetIso > LAST) { $('#result').hidden = true; return status(`Dữ liệu hiện có đến ${vnDate(meta.max_date)} nên dự báo xa nhất được cho ngày ${vnDate(LAST)}. Ngày ${vnDate(targetIso)} chưa dự báo được.`, true); }
+  if (targetIso < FIRST) { $('#result').hidden = true; return status(`Dữ liệu bắt đầu từ ${vnDate(meta.min_date)} – hãy chọn ngày từ ${vnDate(FIRST)} trở đi.`, true); }
+  if (!valid.has(iso)) { $('#result').hidden = true; return status(`Ngày ${vnDate(iso)} (ngày trước ngày được chọn) không có số đo PM2.5 hợp lệ nên không dự báo được ngày ${vnDate(targetIso)}.`, true); }
   status('Đang tải kết quả…');
   let j;
   try { j = await getJson(`/data/days/${iso}.json`); } catch { $('#result').hidden = true; return status('Không tải được kết quả. Vui lòng thử lại.', true); }
-  if (push) history_push(iso);
+  if (push) history_push(targetIso);
   if (j.error) { $('#result').hidden = true; return status(`<strong>Không thể dự báo.</strong> ${esc(j.error)}`, true); }
   status('');
   const r = j.result, target = addDays(iso, 1);
@@ -92,9 +94,14 @@ async function show(iso, push) {
   weather(j.weather || []);
   $('#result').hidden = false;
 }
-function history_push(iso) { const u = new URL(location.href); u.searchParams.set('t', iso); window.history.pushState({ t: iso }, '', u); }
+function history_push(target) { const u = new URL(location.href); u.searchParams.delete('t'); u.searchParams.set('ngay', target); window.history.replaceState({ ngay: target }, '', u); }
+const fromUrl = () => { const q = new URL(location.href).searchParams; return q.get('ngay') || (q.get('t') ? addDays(q.get('t'), 1) : null); };
 
-$('#pick').addEventListener('submit', (e) => { e.preventDefault(); show(day.value, true); });
-window.addEventListener('popstate', () => { const t = new URL(location.href).searchParams.get('t') || meta.demo_day; day.value = t; showNext(); show(t, false); });
-const first = new URL(location.href).searchParams.get('t') || meta.demo_day;
+$('#pick').addEventListener('submit', (e) => e.preventDefault());
+// Hiện kết quả ngay khi chọn ngày (không cần bấm nút).
+day.addEventListener('change', () => { showNext(); show(day.value, true); });
+window.addEventListener('popstate', () => { const d = fromUrl() || LAST; day.value = d; showNext(); show(d, false); });
+// Mặc định: ngày dự báo mới nhất có thể (ngày sau ngày có số đo cuối cùng).
+const lastValid = meta.valid_days[meta.valid_days.length - 1];
+const first = fromUrl() || addDays(lastValid, 1);
 day.value = first; showNext(); show(first, false);
