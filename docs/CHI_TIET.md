@@ -42,7 +42,7 @@ Web nhận ngày đích `t+1`, tự xác định ngày đầu vào `t`, sử d�
 - [Mã nguồn web và hướng dẫn triển khai](https://github.com/Nawertyz1405/NHOM16_DE_TAI_1_TPHCM/tree/streamlit-web/web)
 - [GitHub Actions – kiểm thử bản tối ưu](https://github.com/Nawertyz1405/NHOM16_DE_TAI_1_TPHCM/actions/runs/49208640503): 11/11 ca PASS trên Python 3.11 và 11/11 ca PASS trên Python 3.14. Kiểm thử tự động không thay thế xác minh API thật trên máy chủ.
 
-[Website Cloudflare](https://pm25-hcm.pages.dev) và [bản Render cũ](https://pm25-nhom16-hcm.onrender.com) sử dụng bản chụp dữ liệu nghiên cứu đã lưu, không có đầy đủ chức năng cập nhật trực tuyến như bản Streamlit. Notebook vẫn là nguồn nghiên cứu chính. Quyền phân phối một số nguồn dữ liệu còn cần xác minh.
+[Website Cloudflare](https://pm25-hcm.pages.dev) sử dụng bản chụp dữ liệu nghiên cứu đã lưu, không có đầy đủ chức năng cập nhật trực tuyến như bản Streamlit. Notebook vẫn là nguồn nghiên cứu chính. Quyền phân phối một số nguồn dữ liệu còn cần xác minh.
 
 ## 1. Tổng quan
 

@@ -11,7 +11,6 @@ Website của đề tài nghiên cứu NHOM16 (repo phân tích: [NHOM16_DE_TAI_
 | Bản | Địa chỉ | Ghi chú |
 |---|---|---|
 | Cloudflare (mới) | **https://pm25-hcm.pages.dev** | Website tĩnh, không cần đăng nhập, gói Free |
-| Render (cũ, vẫn giữ) | https://pm25-nhom16-hcm.onrender.com | Flask; gói Free nên lần mở đầu chậm |
 
 Bản Cloudflare chứa kết quả **tính sẵn bằng chính `app.py`/`core.py`** cho cả 2.859 ngày t hợp lệ (2016-11-10 → 2026-11-30), không viết lại thuật toán bằng ngôn ngữ khác.
 
@@ -44,9 +43,9 @@ Thư mục `cloudflare/` chứa website tĩnh mới, không cần máy chủ Pyt
 
 Chạy thử cục bộ: `python cloudflare/scripts/precompute.py --out cloudflare/public/data --days 2026-11-22`, `ALLOW_MISSING=1 python cloudflare/scripts/build_series.py --out cloudflare/public/data`, rồi `cd cloudflare && npx wrangler dev`.
 
-Website Render cũ vẫn giữ nguyên; chỉ gỡ khi chủ dự án đồng ý chuyển hẳn sang Cloudflare.
+Bản Render cũ (pm25-nhom16-hcm.onrender.com) đã tạm dừng ngày 18/12/2026; website chính thức là bản Cloudflare.
 
-## Triển khai Render
+## Triển khai Render (tùy chọn, không còn dùng)
 Chỉ chia sẻ dữ liệu khi đã xác minh quyền phân phối. Tạo repository riêng tư, tải các file trong thư mục này lên thư mục gốc. Trong Render chọn New > Web Service, kết nối repository, chọn Python, Build Command `pip install -r requirements.txt`, Start Command `gunicorn --workers 1 --threads 2 --timeout 180 --bind 0.0.0.0:$PORT app:app`. Kiểm tra chi phí và quyền truy cập trước khi triển khai. Không cần sửa notebook gốc. Dữ liệu là bản chụp lưu sẵn, không cập nhật trực tuyến.
 
 
