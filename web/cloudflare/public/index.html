@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dự báo PM2.5 ngày kế tiếp · TP. Hồ Chí Minh</title>
+<meta name="description" content="Dự báo nồng độ PM2.5 trung bình ngày kế tiếp tại TP. Hồ Chí Minh từ dữ liệu quan trắc OpenAQ – đồ án Nhóm 16.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Nhóm 16 · Dự báo chất lượng không khí</p>
+    <h1>Dự báo PM2.5 ngày kế tiếp</h1>
+    <p class="sub">TP. Hồ Chí Minh · trung bình 24 giờ (UTC+7)</p>
+  </div>
+</header>
+<main class="wrap">
+  <form id="pick" class="card pick" novalidate>
+    <div>
+      <label for="day">Ngày dữ liệu đầu vào (t)</label>
+      <input id="day" name="day" type="date" required>
+      <p class="hint" id="range"></p>
+    </div>
+    <div class="pick-actions">
+      <p class="hint" id="next" aria-live="polite"></p>
+      <button type="submit">Xem dự báo</button>
+    </div>
+  </form>
+
+  <section id="status" class="card status" role="status" aria-live="polite" hidden></section>
+
+  <div id="result" hidden>
+    <section class="card">
+      <div class="two">
+        <div>
+          <p class="kicker">Dự báo cho ngày <span data-f="target"></span></p>
+          <div class="aqi-block" id="fc-block">
+            <div class="num"><span data-f="value"></span><small>µg/m³</small></div>
+            <div class="lvl"><span class="dot"></span><span data-f="level"></span> · AQI <span data-f="aqi"></span></div>
+          </div>
+          <p class="hint">Từ dữ liệu ngày <span data-f="origin"></span> · trạm <span data-f="station"></span></p>
+        </div>
+        <div>
+          <p class="kicker">Thực đo ngày <span data-f="target2"></span></p>
+          <div id="actual-box"></div>
+        </div>
+      </div>
+      <figure class="chart">
+        <figcaption>PM2.5 trung bình ngày (µg/m³) – 30 ngày đến ngày dự báo</figcaption>
+        <div id="chart"></div>
+        <ul class="legend-line">
+          <li><i class="sw obs"></i>Thực đo (OpenAQ)</li>
+          <li><i class="sw fc"></i>Dự báo đã tính cho từng ngày</li>
+          <li><i class="sw target"></i>Dự báo đang xem</li>
+        </ul>
+      </figure>
+    </section>
+
+    <section class="card advice" id="advice">
+      <h2>Mức <span data-f="level3"></span>: nên làm gì?</h2>
+      <p class="risk" data-f="risk"></p>
+      <p data-f="advice"></p>
+      <details>
+        <summary>Ai thuộc nhóm nhạy cảm?</summary>
+        <p>Trẻ em, người cao tuổi, phụ nữ mang thai, người mắc hen suyễn, COPD hoặc bệnh tim mạch. Người làm việc ngoài trời lâu cũng có nguy cơ phơi nhiễm cao.</p>
+      </details>
+      <p class="hint">Khẩu trang lọc hạt cần vừa khít; không dùng cho trẻ dưới 2 tuổi. Người có bệnh tim phổi hoặc khó thở khi đeo nên hỏi nhân viên y tế. Không tự thay đổi thuốc điều trị.</p>
+      <p class="hint">Khuyến nghị tham khảo theo mức dự báo, không phải cảnh báo sức khỏe chính thức. Nếu ho, khò khè hoặc khó thở tăng, ngừng gắng sức và liên hệ nhân viên y tế. Nếu khó thở nghiêm trọng hoặc đau ngực, gọi cấp cứu 115.</p>
+    </section>
+
+    <section class="card">
+      <h2>Điều kiện khí tượng</h2>
+      <p class="hint">Open-Meteo / Copernicus ERA5 (CC BY 4.0), tổng hợp theo ngày giờ Việt Nam. Không phải dự báo thời tiết; khí tượng ngày t+1 chỉ để tham khảo, không dùng để tính PM2.5.</p>
+      <div id="weather"></div>
+    </section>
+
+    <details class="card tech">
+      <summary>Thông tin kỹ thuật của lần dự báo</summary>
+      <dl class="kv">
+        <dt>Mô hình được chọn</dt><dd data-f="model"></dd>
+        <dt>RMSE kiểm định rolling-origin</dt><dd><span data-f="rmse"></span> µg/m³</dd>
+        <dt>Số mẫu huấn luyện</dt><dd data-f="samples"></dd>
+        <dt>Giá trị thiếu đã điền</dt><dd data-f="filled"></dd>
+      </dl>
+      <p class="hint">Mô hình chọn theo RMSE kiểm định chỉ dùng dữ liệu quá khứ, như web Flask gốc và notebook Phần D.</p>
+    </details>
+  </div>
+
+  <section class="card">
+    <h2>Thang màu VN_AQI (PM2.5)</h2>
+    <ol class="scale" id="scale"></ol>
+  </section>
+
+  <p class="foot">Trạm được chọn tự động theo số đo hợp lệ của ngày t (ưu tiên nhiều giờ đo hơn), không đại diện toàn thành phố. Dữ liệu PM2.5 qua <a href="https://explore.openaq.org/">OpenAQ</a>, nhóm xử lý thành bản chụp D3 lưu sẵn – không cập nhật trực tuyến. Kết quả thực đo chỉ dùng để đối chiếu sau dự báo. Mã nguồn và quy trình: NHOM16_DE_TAI_1_TPHCM.</p>
+</main>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
