@@ -54,7 +54,7 @@ jobs:
           echo "from run $id"
           gh run download "$id" -R "$GITHUB_REPOSITORY" -n pm25-site -D site
           rm -rf cloudflare/public/data && cp -r site/cloudflare/public/data cloudflare/public/data
-      - name: Forecast new days (+ recompute the last 5 days: late data, actual values)
+      - name: "Forecast new days (+ recompute the last 5 days: late data, actual values)"
         run: |
           days=$(python - <<'PY'
           import json, os, sys
