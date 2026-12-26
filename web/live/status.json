@@ -1,12 +1,12 @@
 {
- "updated_utc": "2026-12-25T03:22:49+00:00",
+ "updated_utc": "2026-12-26T03:21:55+00:00",
  "station_id": 3276359,
  "snapshot_last_day": "2026-11-30",
- "live_days": 24,
- "live_valid_days": 24,
- "last_valid_day": "2026-12-24",
- "last_hour_utc": "2026-12-25T01:00:00+00:00",
- "last_weather_hour_utc": "2026-12-19T23:00:00+00:00",
+ "live_days": 25,
+ "live_valid_days": 25,
+ "last_valid_day": "2026-12-25",
+ "last_hour_utc": "2026-12-26T01:00:00+00:00",
+ "last_weather_hour_utc": "2026-12-20T23:00:00+00:00",
  "snapshot_label_fix": {
   "date": "2026-11-30",
   "target_pm25_t1": 30.979166666666668,
@@ -46,13 +46,13 @@
  "fetch": [
   {
    "kind": "PM2.5 OpenAQ",
-   "from": "2026-11-10T03:00:00+00:00",
+   "from": "2026-11-11T03:00:00+00:00",
    "records": 1079,
    "incomplete_chunks": []
   },
   {
    "kind": "ERA5 Open-Meteo",
-   "from": "2026-12-16",
+   "from": "2026-12-17",
    "records": 96,
    "status": null
   }
